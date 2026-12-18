@@ -31,7 +31,10 @@
     }
     return null;
   }
+  // the queue is served nearest-to-the-playhead first, so a jump (milestone click, End key) fills where the visitor is
+  function rank(q) { return (q.c === head.c ? 0 : 1000) + Math.abs(q.a - ((head.f - 1) / PER | 0)); }
   function pump() {
+    if (p2kind === kind) queue.sort((x, y) => rank(x) - rank(y));
     while (active < 3 && queue.length) {
       const q = queue.shift();
       if (blobs[q.k][q.c][q.a]) continue;
@@ -103,6 +106,14 @@
       p.querySelector("img").sizes = Math.round(box.w) + "px";
       p.querySelectorAll("source").forEach((s) => (s.sizes = Math.round(box.w) + "px"));
     });
+    // desktop: the headline column runs from the inline-start edge to just short of the building (it starts at 28.5% of the frame).
+    // On squarer screens that column gets too narrow, so the text moves down onto the road instead.
+    if (kind === "d") {
+      const pad = Math.max(24, vw * 0.035), edge = box.x + 0.285 * box.w, w = edge - pad - 28;
+      stage.style.setProperty("--tpad", pad + "px");
+      stage.style.setProperty("--tw", Math.round(Math.min(w, 520)) + "px");
+      stage.dataset.tpos = w < 290 ? "bottom" : "side";
+    } else stage.dataset.tpos = "phone";
   }
   function size() {
     vw = stage.clientWidth; vh = stage.clientHeight;
@@ -148,8 +159,8 @@
   const mFill = document.getElementById("mFill"), mBar = document.getElementById("mBar"), mMonth = document.getElementById("mMonth"), mPct = document.getElementById("mPct");
   const ticksOl = document.getElementById("mTicks");
   ticksOl.innerHTML = window.STAGES.map((s, i) => {
-    const name = I.t("st_" + s.key), lab = I.t("ms", { n: i + 1, t: name, m: s.start });
-    return `<li style="--at:${((s.start / MONTHS) * 100).toFixed(2)}%"><button type="button" data-m="${s.start}" aria-label="${lab.replace(/"/g, "&quot;")}"><span class="tk-n">${i + 1}</span><span class="tk-l">${name}</span></button></li>`;
+    const name = I.t("st_" + s.key);
+    return `<li style="--at:${((s.start / MONTHS) * 100).toFixed(2)}%"><button type="button" data-m="${s.start}"><span class="tk-n">${i + 1}</span><span class="tk-l">${name}</span><span class="sr-only">, ${I.t("month")} ${s.start}</span></button></li>`;
   }).join("");
   const tickLis = [...ticksOl.querySelectorAll("li")];
   // a month → the scroll position where the meter shows it (k1 covers 0-50%, k2 50-100%, through the same smoothstep as the frames)
