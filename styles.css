@@ -113,10 +113,16 @@ html[dir="rtl"] .scrim { background: linear-gradient(to left, rgba(34, 37, 42, 0
 .stage:not([data-hold="0"]) .scrim { opacity: 1; }
 
 .texts { position: absolute; inset-inline-start: var(--tpad, var(--side)); top: calc(72px + 8vh); width: var(--tw, 26vw); }
-/* he/ar hold 2 is the longest line: a wider column and a slightly smaller size keep it to 3 lines */
-html:is([lang="he"], [lang="ar"]) .stage[data-tpos="side"] .stxt[data-k="2"] { width: 128%; }
-html:is([lang="he"], [lang="ar"]) .stage[data-tpos="side"] .stxt[data-k="2"] .hl { font-size: calc(var(--fs-hl) * .84); }
-html:is([lang="he"], [lang="ar"]) .stage[data-tpos="side"][data-hold="2"] .scrim { width: max(50vw, calc(var(--tpad, 4vw) + var(--tw, 26vw) * 1.28 + 24vw)); background: linear-gradient(to left, rgba(34, 37, 42, 0.880) 0%, rgba(34, 37, 42, 0.880) 5%, rgba(34, 37, 42, 0.880) 10%, rgba(34, 37, 42, 0.880) 15%, rgba(34, 37, 42, 0.880) 20%, rgba(34, 37, 42, 0.880) 25%, rgba(34, 37, 42, 0.880) 30%, rgba(34, 37, 42, 0.880) 35%, rgba(34, 37, 42, 0.880) 40%, rgba(34, 37, 42, 0.880) 45%, rgba(34, 37, 42, 0.877) 50%, rgba(34, 37, 42, 0.859) 55%, rgba(34, 37, 42, 0.809) 60%, rgba(34, 37, 42, 0.711) 65%, rgba(34, 37, 42, 0.549) 70%, rgba(34, 37, 42, 0.331) 75%, rgba(34, 37, 42, 0.169) 80%, rgba(34, 37, 42, 0.071) 85%, rgba(34, 37, 42, 0.021) 90%, rgba(34, 37, 42, 0.003) 95%, rgba(34, 37, 42, 0.000) 100%); }
+/* hold 1 (desktop): no side veil; the text sits in the lower third over the dark road and dirt,
+   with a bottom-up gradient only behind the text area (eased out toward the centre, so no edge shows) */
+.stage[data-tpos="side"] .texts { bottom: 8vh; }
+.stage[data-tpos="side"] .stxt[data-k="1"] { top: auto; bottom: 0; width: min(44vw, 720px); }
+.stage[data-tpos="side"][data-hold="1"] .scrim, html[dir="rtl"] .stage[data-tpos="side"][data-hold="1"] .scrim { inset-block-start: auto; inset-block-end: 0; width: calc(var(--tpad, 4vw) + min(44vw, 720px) + 14vw); height: 52%; background: linear-gradient(to top, rgba(20, 22, 26, .7) 0%, rgba(20, 22, 26, .62) 30%, rgba(20, 22, 26, .38) 60%, rgba(20, 22, 26, .12) 85%, rgba(20, 22, 26, 0) 100%); -webkit-mask-image: linear-gradient(to right, #000 0%, #000 55%, rgba(0,0,0,.6) 75%, rgba(0,0,0,.2) 90%, transparent 100%); mask-image: linear-gradient(to right, #000 0%, #000 55%, rgba(0,0,0,.6) 75%, rgba(0,0,0,.2) 90%, transparent 100%); }
+html[dir="rtl"] .stage[data-tpos="side"][data-hold="1"] .scrim { -webkit-mask-image: linear-gradient(to left, #000 0%, #000 55%, rgba(0,0,0,.6) 75%, rgba(0,0,0,.2) 90%, transparent 100%); mask-image: linear-gradient(to left, #000 0%, #000 55%, rgba(0,0,0,.6) 75%, rgba(0,0,0,.2) 90%, transparent 100%); }
+/* hold 2 he/ar: the previous column width, a touch smaller so the headline stays at 4 lines */
+html:is([lang="he"], [lang="ar"]) .stage[data-tpos="side"] .stxt[data-k="2"] .hl { font-size: calc(var(--fs-hl) * .8); }
+/* hold 2 he/ar: a narrower veil so the crane and the frame's edge stay crisp */
+html:is([lang="he"], [lang="ar"]) .stage[data-tpos="side"][data-hold="2"] .scrim { width: max(45vw, calc(var(--tpad, 4vw) + var(--tw, 26vw) + 16vw)); }
 /* squarer desktop screens: text on the road at the bottom, gradient moves with it */
 .stage[data-tpos="bottom"] .texts { top: auto; bottom: 8vh; width: min(56vw, 640px); }
 .stage[data-tpos="bottom"] .stxt { top: auto; bottom: 0; }
