@@ -18,7 +18,7 @@ window.PROJECTS = [
     summary: L("Eight floors of glass and concrete on a corner plot. The building in the film.", "שמונה קומות של זכוכית ובטון על מגרש פינתי. הבניין מהסרט.", "Восемь этажей стекла и бетона на угловом участке. Здание из фильма.", "ثمانية طوابق من الزجاج والخرسانة على قطعة أرض زاوية. المبنى الذي في الفيلم.") },
   { slug: "harbour-row", sort: 2, visible: true, hero: false, status: "construction", progress: 60, floors: 14, units: 56, delivery_year: 2027, delivery_q: 4,
     name: L("Harbour Row", "שורת הנמל", "Харбор Роу", "صف الميناء"),
-    summary: L("Fourteen floors near the water. The frame reached the ninth floor this month.", "ארבע־עשרה קומות ליד המים. השלד הגיע החודש לקומה התשיעית.", "Четырнадцать этажей у воды. В этом месяце каркас дошёл до девятого этажа.", "أربعة عشر طابقاً قرب الماء. وصل الهيكل هذا الشهر إلى الطابق التاسع.") },
+    summary: L("Fourteen floors near the water. The frame reached the ninth floor this month.", "ארבע עשרה קומות ליד המים. השלד הגיע החודש לקומה התשיעית.", "Четырнадцать этажей у воды. В этом месяце каркас дошёл до девятого этажа.", "أربعة عشر طابقاً قرب الماء. وصل الهيكل هذا الشهر إلى الطابق التاسع.") },
   { slug: "olive-court", sort: 3, visible: true, hero: false, status: "planning", progress: 10, floors: 10, units: 40, delivery_year: 2029, delivery_q: 2,
     name: L("Olive Court", "חצר הזית", "Олив Корт", "ساحة الزيتون"),
     summary: L("Ten floors around a planted courtyard. Plans are with the planning committee.", "עשר קומות סביב חצר מגוננת. התוכניות בוועדה לתכנון ובנייה.", "Десять этажей вокруг зелёного двора. Проект на рассмотрении в комиссии.", "عشرة طوابق حول فناء مزروع. المخططات لدى لجنة التخطيط.") },
