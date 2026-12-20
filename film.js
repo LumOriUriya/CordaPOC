@@ -192,7 +192,7 @@
     }
   }
 
-  // ---------- living holds: a looping video of each hold's scene (hero: AI video loop; holds 2-3: the clip's last 1.75 s ping-ponged, eased) ----------
+  // ---------- living holds: a looping video of each hold's scene (every hold: a AI video image-to-video loop that starts and ends on the hold still) ----------
   // a hold's loop starts on the exact frame the scrub arrived at and crossfades in over the canvas; the 4K still stays underneath
   let liveK = -1, loopKind = "";
   function loopSrc() {
@@ -200,7 +200,7 @@
     loopKind = kind;
     loops.forEach((v, i) => {
       v.dataset.ok = "0"; v.classList.remove("on");
-      v.src = `film/loop/h${i + 1}-${kind}.mp4`;
+      v.src = `film/loop/h${i + 1}-${kind}.mp4?v=2`;
       if (i === 0 || v.preload === "auto") v.load();
     });
   }
@@ -296,6 +296,7 @@
     stillReady: (k) => stills[k - 1].dataset.ready !== "0" && stills[k - 1].querySelector("img").complete,
     stillOn: (k) => stills[k - 1].classList.contains("on"),
     loopOn: (k) => loops[k - 1].classList.contains("on"), loopTime: (k) => loops[k - 1].currentTime,
+    loops: () => loops.map((v) => ({ on: v.classList.contains("on"), t: +v.currentTime.toFixed(2), paused: v.paused })),
     atlases: () => [blobs[kind].k1.filter(Boolean).length, blobs[kind].k2.filter(Boolean).length],
     yForMonth: (m) => top0 + yForMonth(m),
   };
