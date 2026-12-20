@@ -39,6 +39,6 @@ window.STAGES = [
 // k1's last frame and k2's first frame match a2, and k2's last frame matches a3, within 0.1 px (cv2 ECC on the neighbour buildings).
 window.FILM = {
   frames: 121,
-  hold: { d: 55, m: 45 },
+  hold: { d: 34, m: 30 },
   months: 26,
 };

@@ -1,18 +1,20 @@
 // CORDA scroll film: one locked-off plot, from bare earth (a1) through the concrete frame (a2) to the finished building (a3).
-// A pinned stage: a frame canvas for the two clips, and the 4K stills crossfading in at the three holds.
+// A pinned stage: a frame canvas for the two clips; each of the three holds plays a living looping video (the 4K still underneath is poster and fallback).
 // Timeline: hold1, k1, hold2, k2, hold3. One rAF loop; the canvas redraws only when its frame changes.
 // The build meter (percentage, Month 0 → 26, five numbered milestones) follows the same eased progress as the frames.
 (function () {
   const F = window.FILM, I = window.I18N, html = document.documentElement;
   const root = document.getElementById("film"), stage = document.getElementById("stage");
   const cv = document.getElementById("frames"), ctx = cv.getContext("2d", { alpha: false });
-  const stills = [...root.querySelectorAll(".still")], texts = [...root.querySelectorAll(".stxt")];
+  const stills = [...root.querySelectorAll(".still")], loops = [...root.querySelectorAll("video.loop")], texts = [...root.querySelectorAll(".stxt")];
   const N = F.frames, MONTHS = F.months;
   const portrait = matchMedia("(max-aspect-ratio: 1/1)");
   let kind = portrait.matches ? "m" : "d";
   // frames live in sprite atlases: 8 frames per webp (4 x 2), 16 requests per clip (GitHub Pages 503s on bursts of tiny files).
   // Atlases are fetched as compressed blobs and decoded off the main thread (createImageBitmap) only within ±2 atlases of the playhead.
-  const PER = 8, COLS = 4, NA = Math.ceil(N / PER), FW = { d: 1920, m: 600 }, FH = { d: 1080, m: 1200 }, WIN = 2;
+  const PER = 8, COLS = 4, NA = Math.ceil(N / PER), FW = { d: 1920, m: 600 }, FH = { d: 1080, m: 1200 };
+  // decode the whole current clip ahead (a wheel notch never waits for a decode); low-memory desktops keep a ±4 window
+  const WIN = () => (kind === "m" || (navigator.deviceMemory || 8) >= 8 ? NA : 4);
   const blobs = { d: { k1: [], k2: [] }, m: { k1: [], k2: [] } };
   const bmps = { d: { k1: [], k2: [] }, m: { k1: [], k2: [] } };
   const url = (k, c, a) => `film/${k}/${c}_a${String(a).padStart(2, "0")}.webp`;
@@ -59,13 +61,14 @@
     progress(); pump();
   }
   function phase2() {
+    preloadLoops();
     for (let a = 0; a < NA; a++) if (!blobs[kind].k2[a]) queue.push({ k: kind, c: "k2", a });
     pump();
   }
   let head = { c: "k1", f: 1 };
   function want() {
     const keep = new Set(), ac = (head.f - 1) / PER | 0;
-    for (let a = ac - WIN; a <= ac + WIN; a++) if (a >= 0 && a < NA) keep.add(head.c + a);
+    for (let a = ac - WIN(); a <= ac + WIN(); a++) if (a >= 0 && a < NA) keep.add(head.c + a);
     if (head.c === "k1" && ac >= NA - 3) keep.add("k2" + 0);      // hold 2 sits between k1's end and k2's start
     if (head.c === "k2" && ac <= 2) keep.add("k1" + (NA - 1));
     for (const c of ["k1", "k2"]) for (let a = 0; a < NA; a++) {
@@ -101,6 +104,7 @@
     const ar = kind === "m" ? 1 / 2 : 16 / 9;
     const w = Math.max(vw, vh * ar), h = w / ar;
     box = { x: (vw - w) / 2, y: kind === "m" ? Math.min(0, vh - h) * 0.35 : (vh - h) / 2, w, h };
+    loops.forEach((v) => Object.assign(v.style, { left: box.x + "px", top: box.y + "px", width: box.w + "px", height: box.h + "px" }));
     stills.forEach((p) => {
       Object.assign(p.style, { left: box.x + "px", top: box.y + "px", width: box.w + "px", height: box.h + "px" });
       p.querySelector("img").sizes = Math.round(box.w) + "px";
@@ -188,8 +192,50 @@
     }
   }
 
+  // ---------- living holds: a looping video of each hold's scene (hero: AI video loop; holds 2-3: the clip's last 1.75 s ping-ponged, eased) ----------
+  // a hold's loop starts on the exact frame the scrub arrived at and crossfades in over the canvas; the 4K still stays underneath
+  let liveK = -1, loopKind = "";
+  function loopSrc() {
+    if (loopKind === kind) return;
+    loopKind = kind;
+    loops.forEach((v, i) => {
+      v.dataset.ok = "0"; v.classList.remove("on");
+      v.src = `film/loop/h${i + 1}-${kind}.mp4`;
+      if (i === 0 || v.preload === "auto") v.load();
+    });
+  }
+  loops.forEach((v) => {
+    v.addEventListener("playing", () => { v.dataset.ok = "1"; if (+v.dataset.k === liveK) v.classList.add("on"); });
+    v.addEventListener("error", () => { v.dataset.ok = "0"; v.classList.remove("on"); });
+  });
+  function preloadLoops() { loops.forEach((v, i) => { if (i && v.preload !== "auto") { v.preload = "auto"; v.load(); } }); }
+  let kickAt = 0;
+  function living(on) {
+    if (on === liveK) {
+      // watchdog: a loop the browser refused or paused (media-player limits on phones) gets another play() every 0.7 s
+      const v = loops[on - 1];
+      if (!v) return;
+      if (v.paused && performance.now() - kickAt > 700) { kickAt = performance.now(); const pr = v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+      else if (!v.paused && v.readyState >= 3 && !v.classList.contains("on")) v.classList.add("on");
+      return;
+    }
+    liveK = on;
+    loops.forEach((v, i) => {
+      const k = i + 1;
+      if (k === on) {
+        if (k > 1) try { v.currentTime = 0; } catch (e) {}
+        const pr = v.play(); if (pr && pr.catch) pr.catch(() => {});
+        if (v.preload !== "auto") v.preload = "auto";
+        if (v.dataset.ok === "1" && v.readyState >= 3) v.classList.add("on");
+      } else {
+        v.classList.remove("on");
+        setTimeout(() => { if (liveK !== k) v.pause(); }, 500);
+      }
+    });
+  }
+
   // ---------- render one scroll position ----------
-  let sy = -1, running = false, shown = "";
+  let sy = -1, running = false, shown = "", lastT = 0;
   function render(pos) {
     const g = segs[pos.i], p = pos.p;
     let on = 0, c = "k1", f = 1, pct = 0;
@@ -203,6 +249,7 @@
       texts.forEach((t, i) => t.classList.toggle("on", on === i + 1));
       stage.dataset.hold = on;
     }
+    living(on);
     draw(c, f);
     meter(pct);
   }
@@ -211,20 +258,21 @@
     if (!running) return;
     const target = window.scrollY - top0;
     if (sy < 0 || Math.abs(target - sy) > vh * 1.5) sy = target; // a jump lands at once instead of replaying the film
-    sy += (target - sy) * 0.24;
+    const now = performance.now(), dt = Math.min(64, now - (lastT || now)); lastT = now;
+    sy += (target - sy) * (1 - Math.exp(-dt / 120)); // time-based glide: same feel at 60 and 120 Hz, a wheel notch eases in
     if (Math.abs(target - sy) < 0.5) sy = target;
     render(locate(sy));
     requestAnimationFrame(frame);
   }
-  function start() { if (running || html.dataset.motion === "off") return; running = true; sy = -1; requestAnimationFrame(frame); }
-  function stop() { running = false; }
+  function start() { if (running || html.dataset.motion === "off") return; running = true; sy = -1; lastT = 0; requestAnimationFrame(frame); }
+  function stop() { running = false; liveK = -1; loops.forEach((v) => { v.pause(); v.classList.remove("on"); }); }
   new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? start() : stop())), { rootMargin: "200px 0px" }).observe(root);
 
   // frames start loading after window.load, so they never hold back first paint or the load event
   let started = false;
   function init() {
     if (html.dataset.motion === "off") return;
-    size();
+    size(); loopSrc();
     if (!started) { started = true; if (document.readyState === "complete") phase1(); else window.addEventListener("load", phase1, { once: true }); }
     else phase1();
     shown = ""; render(locate(window.scrollY - top0));
@@ -235,7 +283,7 @@
     rt = setTimeout(() => {
       if (html.dataset.motion === "off") return;
       const k = portrait.matches ? "m" : "d";
-      if (k !== kind) { kind = k; lastKey = ""; p2kind = ""; phase1(); }
+      if (k !== kind) { kind = k; lastKey = ""; p2kind = ""; liveK = -1; loopSrc(); phase1(); }
       size(); shown = ""; render(locate(window.scrollY - top0));
     }, 120);
   });
@@ -247,6 +295,7 @@
     drawn: () => drawn, kind: () => kind,
     stillReady: (k) => stills[k - 1].dataset.ready !== "0" && stills[k - 1].querySelector("img").complete,
     stillOn: (k) => stills[k - 1].classList.contains("on"),
+    loopOn: (k) => loops[k - 1].classList.contains("on"), loopTime: (k) => loops[k - 1].currentTime,
     atlases: () => [blobs[kind].k1.filter(Boolean).length, blobs[kind].k2.filter(Boolean).length],
     yForMonth: (m) => top0 + yForMonth(m),
   };

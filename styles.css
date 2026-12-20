@@ -105,6 +105,9 @@ select.lang option { color: var(--graphite); background: #fff; }
 .still { position: absolute; opacity: 0; transition: opacity .2s ease-out; pointer-events: none; }
 .still img { width: 100%; height: 100%; object-fit: cover; }
 .still.on { opacity: 1; }
+/* living hold loops: each hold plays a looping video of its scene over the still (the still stays as poster and fallback) */
+.loop { position: absolute; object-fit: cover; opacity: 0; transition: opacity .45s ease-out; pointer-events: none; }
+.loop.on { opacity: 1; }
 
 /* local gradient on the text side only (desktop: the sky at the inline start). The photo is never dimmed as a whole. */
 /* a long eased veil: flat behind the text, then a cubic ease-in-out to nothing over the sky, so no edge shows */
