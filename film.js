@@ -200,7 +200,7 @@
     loopKind = kind;
     loops.forEach((v, i) => {
       v.dataset.ok = "0"; v.classList.remove("on");
-      v.src = `film/loop/h${i + 1}-${kind}.mp4?v=3`;
+      v.src = `film/loop/h${i + 1}-${kind}.mp4?v=4`;
       if (i === 0 || v.preload === "auto") v.load();
     });
   }
