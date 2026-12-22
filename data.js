@@ -33,12 +33,3 @@ window.STAGES = [
   { key: "hand", start: 22, months: 4 },
 ];
 
-// Scroll film. Two clips of 121 frames (24 fps) in sprite atlases of 8 (4 x 2).
-// film/d = 1920x1080 frames; film/m = 600x1200 phone frames (a band 44% wide, tight on the building, sky and road extended).
-// Timeline: hold1 (a1), k1, hold2 (a2), k2, hold3 (a3). Holds in vh of scroll; the clips share what is left.
-// k1's last frame and k2's first frame match a2, and k2's last frame matches a3, within 0.1 px (cv2 ECC on the neighbour buildings).
-window.FILM = {
-  frames: 121,
-  hold: { d: 34, m: 30 },
-  months: 26,
-};

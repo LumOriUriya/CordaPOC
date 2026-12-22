@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8" />
@@ -28,11 +28,11 @@
       document.head.appendChild(k);
     })();
   </script>
-  <link rel="preload" as="image" href="img/a1-1920.webp" imagesrcset="img/a1-1920.webp 1920w, img/a1-3840.webp 3840w" imagesizes="max(100vw, 177.78vh)" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />
-  <link rel="preload" as="image" href="img/a1-m720.webp" imagesrcset="img/a1-m720.webp 720w, img/a1-m1690.webp 1690w" imagesizes="max(100vw, 50vh)" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />
+  <link rel="preload" as="image" href="video/hero-d.jpg" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />
+  <link rel="preload" as="image" href="video/hero-m.jpg" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="fonts/fonts.css?v=20261218c" />
-  <link rel="stylesheet" href="styles.css?v=20261220v" />
+  <link rel="stylesheet" href="styles.css?v=20261222a" />
 </head>
 <body>
   <a class="skip" href="#main" data-t="skip">Skip to content</a>
@@ -55,29 +55,18 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <!-- THE FILM: one locked-off plot, from bare earth to the finished building, scrubbed by scroll -->
+    <!-- THE FILM: one locked-off plot, from bare earth to the finished building. Three plain videos in a row: the hero plays the whole build, then the frame and the finished tower -->
     <section class="film" id="film" aria-labelledby="h1">
-      <div class="stage" id="stage">
+      <div class="stage" data-hold="1">
         <div class="vis" aria-hidden="true">
-          <canvas class="frames" id="frames"></canvas>
-          <picture class="still on" data-k="1">
-            <source media="(max-aspect-ratio: 1/1)" srcset="img/a1-m720.webp 720w, img/a1-m1690.webp 1690w" sizes="max(100vw, 50vh)" />
-            <img src="img/a1-1920.webp" srcset="img/a1-1920.webp 1920w, img/a1-3840.webp 3840w" sizes="max(100vw, 177.78vh)" alt="" fetchpriority="high" decoding="async" width="3840" height="2160" />
-          </picture>
-          <picture class="still" data-k="2" data-ready="0"><img alt="" decoding="async" width="3840" height="2160" /></picture>
-          <picture class="still" data-k="3" data-ready="0"><img alt="" decoding="async" width="3840" height="2160" /></picture>
-          <video class="loop" data-k="1" muted playsinline loop autoplay preload="auto" disablepictureinpicture tabindex="-1"></video>
-          <video class="loop" data-k="2" muted playsinline loop preload="none" disablepictureinpicture tabindex="-1"></video>
-          <video class="loop" data-k="3" muted playsinline loop preload="none" disablepictureinpicture tabindex="-1"></video>
-          <div class="scrim" id="scrim"></div>
+          <video class="loop on" data-k="1" muted loop playsinline autoplay preload="auto" disablepictureinpicture tabindex="-1" aria-hidden="true"><source src="video/hero-m.mp4" type="video/mp4" media="(max-aspect-ratio: 1/1)" /><source src="video/hero-d.mp4" type="video/mp4" /></video>
+          <div class="scrim"></div>
           <div class="texts">
             <p class="stxt on" data-k="1"><span class="hl" data-t="s1"></span><span class="cap" data-t="c1"></span></p>
-            <p class="stxt" data-k="2"><span class="hl" data-t="s2"></span><span class="cap" data-t="c2"></span></p>
-            <p class="stxt" data-k="3"><span class="hl" data-t="s3"></span><span class="cap" data-t="c3"></span></p>
           </div>
           <div class="loader" id="loader"><span class="ld-n" id="ldN">000</span><span class="ld-line"><i id="ldBar"></i></span></div>
         </div>
-        <!-- the build meter: percentage, month counter and the five numbered milestones (they jump to that month) -->
+        <!-- the build meter: percentage, month counter and the five numbered milestones; it follows the hero film's clock (the milestones seek the film) -->
         <div class="meter" id="meter">
           <p class="m-count"><span class="m-month"><span data-t="month"></span> <bdi id="mMonth">0</bdi></span><span class="m-of" data-t="of26"></span></p>
           <div class="m-bar" id="mBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-ta="aria-label:meterLabel">
@@ -87,6 +76,29 @@
           <p class="m-pct"><bdi id="mPct">0%</bdi></p>
         </div>
       </div>
+      <div class="stage" data-hold="2">
+        <div class="vis" aria-hidden="true">
+          <video class="loop on" data-k="2" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"><source src="video/s2-m.mp4" type="video/mp4" media="(max-aspect-ratio: 1/1)" /><source src="video/s2-d.mp4" type="video/mp4" /></video>
+          <div class="scrim"></div>
+          <div class="texts">
+            <p class="stxt on" data-k="2"><span class="hl" data-t="s2"></span><span class="cap" data-t="c2"></span></p>
+          </div>
+        </div>
+      </div>
+      <div class="stage" data-hold="3">
+        <div class="vis" aria-hidden="true">
+          <video class="loop on" data-k="3" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"><source src="video/s3-m.mp4" type="video/mp4" media="(max-aspect-ratio: 1/1)" /><source src="video/s3-d.mp4" type="video/mp4" /></video>
+          <div class="scrim"></div>
+          <div class="texts">
+            <p class="stxt on" data-k="3"><span class="hl" data-t="s3"></span><span class="cap" data-t="c3"></span></p>
+          </div>
+        </div>
+      </div>
+      <script>
+        // posters follow the same phone/desktop split as the video files (set before the videos start loading)
+        (function () { var m = matchMedia("(max-aspect-ratio: 1/1)").matches ? "m" : "d", off = document.documentElement.dataset.motion === "off";
+          document.querySelectorAll("#film video.loop").forEach(function (v) { var k = v.dataset.k; if (off) { v.removeAttribute("autoplay"); v.preload = "none"; } v.poster = "video/" + (k === "1" ? "hero" : "s" + k) + "-" + m + ".jpg"; }); })();
+      </script>
 
       <!-- the same three stages as text (screen readers; and the visible sequence when motion is off) -->
       <ol class="seq" id="seq">
@@ -217,9 +229,9 @@
     </div>
   </footer>
 
-  <script src="data.js?v=20261220v"></script>
+  <script src="data.js?v=20261222a"></script>
   <script src="i18n.js?v=20261218c"></script>
   <script src="app.js?v=20261218c"></script>
-  <script src="film.js?v=20261220x"></script>
+  <script src="video.js?v=20261222a"></script>
 </body>
 </html>
