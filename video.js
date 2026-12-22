@@ -7,7 +7,13 @@
   const stages = [...root.querySelectorAll(".stage")];
   const vids = [...root.querySelectorAll("video.loop")], hero = vids[0];
   const motionOn = () => html.dataset.motion !== "off";
-  const play = (v) => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+  // play only once the browser has enough data, so a video that is still loading never shows as a stall
+  const play = (v) => {
+    if (v.readyState >= 3) { const p = v.play(); if (p && p.catch) p.catch(() => {}); return; }
+    if (v._wantPlay) return;
+    v._wantPlay = true;
+    v.addEventListener("canplay", () => { v._wantPlay = false; if (motionOn() && seen.has(v)) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } }, { once: true });
+  };
 
   // reduced motion: the play button on the hero's still turns motion on
   const heroPlay = document.querySelector(".hero-play"), motionBtn = document.getElementById("motionBtn");
