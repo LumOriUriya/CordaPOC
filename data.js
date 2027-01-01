@@ -1,4 +1,4 @@
-// CORDA: a fictional construction and development company (Lumou sector demo). No address, no phone number, no real people.
+// CORDA: a fictional construction and development company (Lumgate sector demo). No address, no phone number, no real people.
 // "LumOU DB" (Supabase). The anon key is public by design; RLS lets anon read visible projects and insert leads only.
 window.DB = {
   url: "https://hjlxuihsfsmnypzvrpwr.supabase.co",
